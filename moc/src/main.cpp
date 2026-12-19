@@ -1,3 +1,4 @@
+#include "InterfaceExpander.h"
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -32,6 +33,10 @@ int main(int argc, const char** argv)
 	}
 
 	std::string finalOutput = buf.str();
+
+	InterfaceExpander interfaceExpander{};
+
+	finalOutput = interfaceExpander.Expand(finalOutput);
 
 	outFile << finalOutput;
 
