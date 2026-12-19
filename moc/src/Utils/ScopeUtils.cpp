@@ -14,7 +14,7 @@ namespace
 	};
 }
 
-bool utils::IsInsideComment(std::string_view fileContent, size_t pos)
+bool utils::IsInsideRegularCode(std::string_view fileContent, size_t pos)
 {
 	State state = State::Code;
 	size_t end = std::min(pos, fileContent.length());
@@ -91,5 +91,5 @@ bool utils::IsInsideComment(std::string_view fileContent, size_t pos)
 		}
 	}
 
-	return state == State::LineComment || state == State::BlockComment;
+	return state == State::Code;
 }

@@ -21,7 +21,7 @@ std::string InterfaceExpander::Expand(std::string_view fileContent)
 			break;
 		}
 
-		if (utils::IsInsideComment(fileContent, keywordIndex))
+		if (! utils::IsInsideRegularCode(fileContent, keywordIndex))
 		{
 			continue;
 		}
