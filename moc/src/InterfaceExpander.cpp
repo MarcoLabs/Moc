@@ -21,8 +21,14 @@ std::string InterfaceExpander::Expand(std::string_view fileContent)
 			break;
 		}
 
+		if (utils::IsInsideComment(fileContent, keywordIndex))
+		{
+			continue;
+		}
+
 		size_t afterKeyword = keywordIndex + kKeyword.length();
 
+		
 		bool boundryBefore = (keywordIndex == 0 || ! utils::IsIdentChar(fileContent[keywordIndex - 1]));
 		bool boundryAfter  = (afterKeyword >= fileContent.length() || ! utils::IsIdentChar(fileContent[afterKeyword]));
 		if (! boundryBefore || ! boundryAfter)
@@ -47,10 +53,10 @@ std::string InterfaceExpander::Expand(std::string_view fileContent)
 		parsedContent.append(fileContent, pos, keywordIndex - pos);
 
 		parsedContent += ConstructClass(name, fileContent.substr(open + 1, close - open - 1));
-		pos = close + 2;
+		pos = close + 1;
 	}
 
-	parsedContent.append(fileContent, pos + 1, std::string_view::npos);
+	parsedContent.append(fileContent, pos, std::string_view::npos);
 	
 	return parsedContent;
 }

@@ -7,6 +7,8 @@
 
 namespace utils
 {
+	bool IsInsideComment(std::string_view fileContent, size_t pos);
+	
 	template<char openingBracket, char closingBracket>
 	static std::size_t FindClosingBracket(std::string_view fileContent, size_t openingBracketIndex)
 	{
