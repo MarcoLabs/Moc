@@ -6,8 +6,22 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 file(GLOB_RECURSE MOC_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/moc/src/*.cpp)
+file(GLOB_RECURSE MOC_HEADERS CONFIGURE_DEPENDS
+	${CMAKE_SOURCE_DIR}/moc/include/*.h
+	${CMAKE_SOURCE_DIR}/moc/include/*.hpp
+	${CMAKE_SOURCE_DIR}/moc/src/*.h
+	${CMAKE_SOURCE_DIR}/moc/src/*.hpp
+)
+
+set(MOC_INCLUDE_DIRS)
+foreach(header ${MOC_HEADERS})
+	get_filename_component(header_dir ${header} DIRECTORY)
+	list(APPEND MOC_INCLUDE_DIRS ${header_dir})
+endforeach()
+list(REMOVE_DUPLICATES MOC_INCLUDE_DIRS)
+
 add_executable(mocc ${MOC_SOURCES})
-target_include_directories(mocc PRIVATE ${CMAKE_SOURCE_DIR}/moc/include)
+target_include_directories(mocc PRIVATE ${MOC_INCLUDE_DIRS})
 
 set(GEN_DIR ${CMAKE_BINARY_DIR}/gen)
 
