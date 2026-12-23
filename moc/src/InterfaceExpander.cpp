@@ -39,6 +39,20 @@ std::string InterfaceExpander::Expand(std::string_view fileContent)
 			continue;
 		}
 
+		if (IsForwardDeclaration(fileContent, keywordIndex))
+		{
+			size_t colonPos = fileContent.find(";", keywordIndex);
+			
+			std::string name = utils::Trim(fileContent.substr(keywordIndex + kKeyword.length(), colonPos - keywordIndex - kKeyword.length()));
+
+			parsedContent.append(fileContent, pos, keywordIndex - pos - 1);
+			parsedContent += std::format("class {};", name);
+			
+			pos = colonPos;
+			
+			continue;
+		}
+
 		size_t open  = fileContent.find("{", keywordIndex);
 		if (open == std::string_view::npos)
 		{
@@ -116,4 +130,21 @@ bool InterfaceExpander::IsMethod(std::string_view decl)
 	}
 
 	return false;
+}
+
+bool InterfaceExpander::IsForwardDeclaration(std::string_view fileContent, size_t interfacePos)
+{
+	size_t beginPos = fileContent.find_first_of(";{", interfacePos);
+
+	if (fileContent[beginPos] == ';')
+	{
+		return true;
+	}
+	else if (fileContent[beginPos] == '{')
+	{
+		return false;
+	}
+
+	std::cerr << "Could not find opening bracket or forward declaration of interface at offset " << interfacePos << std::endl;
+	std::exit(1);
 }

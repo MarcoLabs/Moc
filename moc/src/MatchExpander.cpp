@@ -72,8 +72,6 @@ std::string MatchExpander::ExtractMatchValue(std::string_view fileContent, size_
 		std::cerr << "Error: match without closing parenthesis at offset " << open << std::endl;
 		std::exit(1);
 	}
-
-	std::cerr << "open=" << open << " close=" << close << std::endl;
 	
 	return utils::Trim(fileContent.substr(open + 1, close - open - 1));
 }
