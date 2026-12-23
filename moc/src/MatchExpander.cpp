@@ -32,7 +32,10 @@ std::string MatchExpander::Expand(std::string_view fileContent)
 
 		std::string matchValue = ExtractMatchValue(fileContent, afterKeyword);
 
-		size_t matchOpen = fileContent.find('{', afterKeyword);
+		size_t matchValueOpen = fileContent.find("(", pos);
+		size_t matchValueClose = utils::FindClosingBracket<'(', ')'>(fileContent, matchValueOpen);
+
+		size_t matchOpen = fileContent.find('{', matchValueClose);
 		if (matchOpen == std::string_view::npos)
 		{
 			std::cerr << "Error: match without opening bracket at offset " << keywordIndex << std::endl;
