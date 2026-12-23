@@ -164,21 +164,17 @@ std::string MatchExpander::ExtractCaseBody(std::string_view fileContent, size_t 
 
 	std::string_view region = fileContent.substr(0, matchClose);
 
-	size_t returnIndex = utils::FindKeyword(region, "return", bodyStart);
-	if (returnIndex == std::string_view::npos)
+	*caseEnd = utils::FindKeyword(region, "case", bodyStart);
+	if (*caseEnd == std::string_view::npos)
 	{
-		std::cerr << "Error: match case without a return at offset " << afterCase << std::endl;
-		std::exit(1);
+		*caseEnd = utils::FindKeyword(region, "default", bodyStart);
+		if (*caseEnd == std::string_view::npos)
+		{
+			*caseEnd = matchClose;
+		}
 	}
 
-	size_t semicolon = region.find(';', returnIndex);
-	if (semicolon == std::string_view::npos)
-	{
-		std::cerr << "Error: match case return without semicolon at offset " << returnIndex << std::endl;
-		std::exit(1);
-	}
-
-	*caseEnd = semicolon + 1;
+	(*caseEnd)--;
 	return std::string(fileContent.substr(bodyStart, *caseEnd - bodyStart));
 }
 
