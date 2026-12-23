@@ -135,6 +135,11 @@ bool InterfaceExpander::IsMethod(std::string_view decl)
 bool InterfaceExpander::IsForwardDeclaration(std::string_view fileContent, size_t interfacePos)
 {
 	size_t beginPos = fileContent.find_first_of(";{", interfacePos);
+	if (beginPos == std::string_view::npos)
+	{
+		std::cerr << "Could not find opening bracket or forward declaration of interface at offset " << interfacePos << std::endl;
+		std::exit(1);
+	}
 
 	if (fileContent[beginPos] == ';')
 	{
