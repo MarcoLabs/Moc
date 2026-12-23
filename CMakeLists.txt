@@ -1,16 +1,14 @@
-cmake_minimum_required(VERSION 3.16)
-project(app LANGUAGES CXX)
+cmake_minimum_required(VERSION 3.20)
+project(mocc LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(MOCC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/moc")
 
-file(GLOB_RECURSE MOC_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/moc/src/*.cpp)
+file(GLOB_RECURSE MOC_SOURCES CONFIGURE_DEPENDS "${MOCC_DIR}/src/*.cpp")
 file(GLOB_RECURSE MOC_HEADERS CONFIGURE_DEPENDS
-	${CMAKE_SOURCE_DIR}/moc/include/*.h
-	${CMAKE_SOURCE_DIR}/moc/include/*.hpp
-	${CMAKE_SOURCE_DIR}/moc/src/*.h
-	${CMAKE_SOURCE_DIR}/moc/src/*.hpp
+	"${MOCC_DIR}/include/*.h"
+	"${MOCC_DIR}/include/*.hpp"
+	"${MOCC_DIR}/src/*.h"
+	"${MOCC_DIR}/src/*.hpp"
 )
 
 set(MOC_INCLUDE_DIRS)
@@ -23,34 +21,15 @@ list(REMOVE_DUPLICATES MOC_INCLUDE_DIRS)
 add_executable(mocc ${MOC_SOURCES})
 target_include_directories(mocc PRIVATE ${MOC_INCLUDE_DIRS})
 
-set(GEN_DIR ${CMAKE_BINARY_DIR}/gen)
+if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+	return()
+endif()
 
-function(moc_generate out_var base_dir out_dir)
-	set(generated)
-	foreach(input ${ARGN})
-		file(RELATIVE_PATH rel ${base_dir} ${input})
-		set(output ${out_dir}/${rel})
-		get_filename_component(output_dir ${output} DIRECTORY)
-		add_custom_command(
-			OUTPUT ${output}
-			COMMAND ${CMAKE_COMMAND} -E make_directory ${output_dir}
-			COMMAND mocc ${input} ${output}
-			DEPENDS mocc ${input}
-			VERBATIM
-		)
-		list(APPEND generated ${output})
-	endforeach()
-	set(${out_var} ${generated} PARENT_SCOPE)
-endfunction()
+target_compile_features(mocc PRIVATE cxx_std_23)
 
-file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.cpp)
-file(GLOB_RECURSE APP_HEADERS CONFIGURE_DEPENDS
-	${CMAKE_SOURCE_DIR}/include/*.h
-	${CMAKE_SOURCE_DIR}/include/*.hpp
-)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+	set(CMAKE_CXX_STANDARD 23)
+	set(CMAKE_CXX_STANDARD_REQUIRED ON)
+	set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-moc_generate(GEN_SOURCES ${CMAKE_SOURCE_DIR}/src ${GEN_DIR}/src ${APP_SOURCES})
-moc_generate(GEN_HEADERS ${CMAKE_SOURCE_DIR}/include ${GEN_DIR}/include ${APP_HEADERS})
-
-add_executable(app ${GEN_SOURCES} ${GEN_HEADERS})
-target_include_directories(app PRIVATE ${GEN_DIR}/include)
+endif()
