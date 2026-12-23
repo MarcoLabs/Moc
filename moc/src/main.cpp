@@ -1,4 +1,5 @@
 #include "InterfaceExpander.h"
+#include "MatchExpander.h"
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -35,8 +36,10 @@ int main(int argc, const char** argv)
 	std::string finalOutput = buf.str();
 
 	InterfaceExpander interfaceExpander{};
-
 	finalOutput = interfaceExpander.Expand(finalOutput);
+
+	MatchExpander matchExpander{};
+	finalOutput = matchExpander.Expand(finalOutput);
 
 	outFile << finalOutput;
 
