@@ -15,7 +15,7 @@ namespace utils
 		size_t depth = 0;
 		size_t pos = openingBracketIndex;
 	
-		static constexpr char brackets[] = {openingBracket, closingBracket};
+		static constexpr char brackets[] = {openingBracket, closingBracket, '\0'};
 		
 		while ((pos = fileContent.find_first_of(brackets, pos)) != std::string_view::npos)
 		{
