@@ -19,6 +19,13 @@ namespace utils
 		
 		while ((pos = fileContent.find_first_of(brackets, pos)) != std::string_view::npos)
 		{
+			if (! IsInsideRegularCode(fileContent, pos))
+			{
+				pos++;
+
+				continue;
+			}
+			
 			if (fileContent[pos] == openingBracket)
 			{
 				depth++;
