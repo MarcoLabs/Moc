@@ -12,7 +12,7 @@ std::string MatchExpander::Expand(std::string_view fileContent)
 
 	while (true)
 	{
-		auto keywordIndex = fileContent.find(kKeyword, pos);
+		auto keywordIndex = utils::FindKeyword(fileContent, kKeyword, pos);
 		if (keywordIndex == std::string_view::npos)
 		{
 			break;
