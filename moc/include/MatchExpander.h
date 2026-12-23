@@ -10,7 +10,7 @@ public:
 	std::string Expand(std::string_view fileContent);
 
 private:
-	static std::string ExtractMatchValue(std::string_view fileContent, size_t pos);
+	static std::string ExtractMatchValue(std::string_view fileContent, size_t pos, size_t* matchValueClose);
 	static std::string ConstructMatchBody(std::string_view fileContent, std::string_view matchValue, size_t matchOpen, size_t matchClose);
 
 	static std::string ExtractCaseValue(std::string_view fileContent, size_t afterCase);

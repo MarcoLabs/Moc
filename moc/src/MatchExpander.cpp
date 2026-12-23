@@ -30,10 +30,9 @@ std::string MatchExpander::Expand(std::string_view fileContent)
 			continue;
 		}
 
-		std::string matchValue = ExtractMatchValue(fileContent, afterKeyword);
+		size_t matchValueClose{};
 
-		size_t matchValueOpen = fileContent.find("(", pos);
-		size_t matchValueClose = utils::FindClosingBracket<'(', ')'>(fileContent, matchValueOpen);
+		std::string matchValue = ExtractMatchValue(fileContent, afterKeyword, &matchValueClose);
 
 		size_t matchOpen = fileContent.find('{', matchValueClose);
 		if (matchOpen == std::string_view::npos)
@@ -60,7 +59,7 @@ std::string MatchExpander::Expand(std::string_view fileContent)
 	return parsedContent;
 }
 
-std::string MatchExpander::ExtractMatchValue(std::string_view fileContent, size_t pos)
+std::string MatchExpander::ExtractMatchValue(std::string_view fileContent, size_t pos, size_t* matchValueClose)
 {
 	size_t open = fileContent.find("(", pos);
 	if (open == std::string_view::npos)
@@ -75,7 +74,12 @@ std::string MatchExpander::ExtractMatchValue(std::string_view fileContent, size_
 		std::cerr << "Error: match without closing parenthesis at offset " << open << std::endl;
 		std::exit(1);
 	}
-	
+
+	if (matchValueClose)
+	{
+		*matchValueClose = close;
+	}
+
 	return utils::Trim(fileContent.substr(open + 1, close - open - 1));
 }
 
