@@ -45,7 +45,7 @@ std::string InterfaceExpander::Expand(std::string_view fileContent)
 			
 			std::string name = utils::Trim(fileContent.substr(keywordIndex + kKeyword.length(), colonPos - keywordIndex - kKeyword.length()));
 
-			parsedContent.append(fileContent, pos, keywordIndex - pos - 1);
+			parsedContent.append(fileContent, pos, keywordIndex - pos);
 			parsedContent += std::format("class {};", name);
 			
 			pos = colonPos;
