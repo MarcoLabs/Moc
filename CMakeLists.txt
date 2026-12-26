@@ -20,16 +20,29 @@ list(REMOVE_DUPLICATES MOC_INCLUDE_DIRS)
 
 add_executable(mocc ${MOC_SOURCES})
 target_include_directories(mocc PRIVATE ${MOC_INCLUDE_DIRS})
+target_compile_features(mocc PRIVATE cxx_std_23)
 
 if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 	return()
 endif()
 
-target_compile_features(mocc PRIVATE cxx_std_23)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-	set(CMAKE_CXX_STANDARD 23)
-	set(CMAKE_CXX_STANDARD_REQUIRED ON)
-	set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(EXAMPLE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/example")
+set(EXAMPLE_INPUT "${EXAMPLE_DIR}/main.cpp")
+set(GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/gen")
+set(EXAMPLE_OUTPUT "${GEN_DIR}/main.gen.cpp")
 
-endif()
+add_custom_command(
+	OUTPUT "${EXAMPLE_OUTPUT}"
+	COMMAND ${CMAKE_COMMAND} -E make_directory "${GEN_DIR}"
+	COMMAND mocc "${EXAMPLE_INPUT}" "${EXAMPLE_OUTPUT}"
+	DEPENDS mocc "${EXAMPLE_INPUT}"
+	COMMENT "mocc: example/main.cpp -> gen/main.gen.cpp"
+	VERBATIM
+)
+
+add_executable(example "${EXAMPLE_OUTPUT}")
+target_include_directories(example PRIVATE "${EXAMPLE_DIR}")
