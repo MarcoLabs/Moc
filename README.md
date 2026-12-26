@@ -28,11 +28,13 @@ interface Drawable
 };
 ```
 
-Every method inside an `interface` becomes a pure virtual method. You don't write `virtual` or `= 0` yourself. The result is roughly:
+Every method inside an `interface` becomes a pure virtual method. You don't write `virtual` or `= 0` yourself or declare the destructor virtual. The result is roughly:
 
 ```cpp
 class Drawable
 {
+	virtual ~Drawable() = default;
+	
 	virtual void draw() = 0;
 	virtual void resize(int width, int height) = 0;
 };
