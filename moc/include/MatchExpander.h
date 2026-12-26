@@ -17,6 +17,7 @@ private:
 	static std::string ExtractCaseBody(std::string_view fileContent, size_t afterCase, size_t matchClose, size_t* caseEnd);
 
 	static size_t FindCaseColon(std::string_view content, size_t pos);
+	static size_t FindCaseEnd(std::string_view fileContent, size_t bodyStart, size_t matchClose);
 	
 	static constexpr std::string_view kKeyword = "match";
 };

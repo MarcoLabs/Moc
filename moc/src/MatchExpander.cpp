@@ -1,8 +1,10 @@
 #include "MatchExpander.h"
 #include "Utils/ScopeUtils.h"
 #include "Utils/StringUtils.h"
+#include <algorithm>
 #include <cstddef>
 #include <format>
+#include <string>
 #include <string_view>
 
 std::string MatchExpander::Expand(std::string_view fileContent)
@@ -86,40 +88,31 @@ std::string MatchExpander::ExtractMatchValue(std::string_view fileContent, size_
 std::string MatchExpander::ConstructMatchBody(std::string_view fileContent, std::string_view matchValue, size_t matchOpen, size_t matchClose)
 {
 	std::string matchBody = "[&]() {\n";
+	std::string defaultBody{};
 
-	std::string_view region = fileContent.substr(0, matchClose);
-	size_t pos = matchOpen + 1;
+	size_t label = FindCaseEnd(fileContent, matchOpen + 1, matchClose);
 
-	while (true)
+	while (label < matchClose)
 	{
-		size_t caseIndex = utils::FindKeyword(region, "case", pos);
-		if (caseIndex == std::string_view::npos)
+		size_t caseEnd = 0;
+
+		if (fileContent.substr(label).starts_with("case"))
 		{
-			break;
+			size_t afterCase = label + std::string_view("case").length();
+			std::string caseValue = ExtractCaseValue(fileContent, afterCase);
+			std::string caseBody  = ExtractCaseBody(fileContent, afterCase, matchClose, &caseEnd);
+
+			matchBody.append(std::format("if (({}) == ({}))\n{{\n\t{}\n}}\n", matchValue, caseValue, caseBody));
+		}
+		else
+		{
+			defaultBody = ExtractCaseBody(fileContent, label, matchClose, &caseEnd);
 		}
 
-		size_t afterCase = caseIndex + std::string_view("case").length();
-
-		std::string caseValue = ExtractCaseValue(fileContent, afterCase);
-
-		size_t caseEnd = 0;
-		std::string caseBody = ExtractCaseBody(fileContent, afterCase, matchClose, &caseEnd);
-
-		matchBody.append(std::format(R"(if (({}) == ({}))
-{{
-	{}
-}})", matchValue, caseValue, caseBody));
-
-		pos = caseEnd;
+		label = caseEnd;
 	}
 
-	size_t defaultIndex = utils::FindKeyword(region, "default", pos);
-	if (defaultIndex != std::string_view::npos)
-	{
-		size_t defaultEnd = 0;
-		matchBody.append(ExtractCaseBody(fileContent, defaultIndex, matchClose, &defaultEnd));
-	}
-
+	matchBody += defaultBody;
 	matchBody += "}()\n";
 
 	return matchBody;
@@ -147,34 +140,8 @@ std::string MatchExpander::ExtractCaseBody(std::string_view fileContent, size_t 
 	}
 
 	size_t bodyStart = colonIndex + 1;
-	size_t firstChar = fileContent.find_first_not_of(" \t\r\n", bodyStart);
-
-	if (firstChar != std::string_view::npos && firstChar < matchClose && fileContent[firstChar] == '{')
-	{
-		size_t blockClose = utils::FindClosingBracket<'{', '}'>(fileContent, firstChar);
-		if (blockClose == std::string_view::npos)
-		{
-			std::cerr << "Error: match case without closing bracket at offset " << firstChar << std::endl;
-			std::exit(1);
-		}
-
-		*caseEnd = blockClose + 1;
-		return std::string(fileContent.substr(firstChar, *caseEnd - firstChar));
-	}
-
-	std::string_view region = fileContent.substr(0, matchClose);
-
-	*caseEnd = utils::FindKeyword(region, "case", bodyStart);
-	if (*caseEnd == std::string_view::npos)
-	{
-		*caseEnd = utils::FindKeyword(region, "default", bodyStart);
-		if (*caseEnd == std::string_view::npos)
-		{
-			*caseEnd = matchClose;
-		}
-	}
-
-	(*caseEnd)--;
+	*caseEnd = FindCaseEnd(fileContent, bodyStart, matchClose);
+	
 	return std::string(fileContent.substr(bodyStart, *caseEnd - bodyStart));
 }
 
@@ -197,4 +164,29 @@ size_t MatchExpander::FindCaseColon(std::string_view content, size_t pos)
 	}
 
 	return std::string_view::npos;
+}
+
+size_t MatchExpander::FindCaseEnd(std::string_view fileContent, size_t bodyStart, size_t matchClose)
+{
+	std::string_view region = fileContent.substr(0, matchClose);
+	size_t pos = bodyStart;
+
+	while (true)
+	{
+		size_t label = std::min({utils::FindKeyword(region, "case", pos), utils::FindKeyword(region, "default", pos), matchClose});
+		size_t open = region.find("{", pos);
+		while (open < label && ! utils::IsInsideRegularCode(region, open))
+		{
+			open = region.find("{", open + 1);
+		}
+
+		if (open >= label)
+		{
+			return label;
+		}
+
+		size_t close = utils::FindClosingBracket<'{', '}'>(region, open);
+
+		pos = close + 1;
+	}
 }
