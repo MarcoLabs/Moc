@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Expander.h"
+#include <string_view>
 
 class DeferExpander : public Expander
 {

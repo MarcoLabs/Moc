@@ -23,6 +23,6 @@ void Expander::InsertRequiredIncludes(std::string* parsedContent)
 {
 	for (const auto& requiredInclude : this->m_requiredIncludes)
 	{
-		parsedContent->insert(0, std::format("#include <moc/shared/{}", requiredInclude));
+		parsedContent->insert(0, std::format("#include <moc//shared/{}>", requiredInclude));
 	}
 }

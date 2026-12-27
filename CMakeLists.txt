@@ -4,6 +4,9 @@ project(mocc LANGUAGES CXX)
 set(MOCC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/moc")
 
 file(GLOB_RECURSE MOC_SOURCES CONFIGURE_DEPENDS "${MOCC_DIR}/src/*.cpp")
+file(GLOB_RECURSE SHARED_SOURCES CONFIGURE_DEPENDS "${MOCC_DIR}/src/shared/*.cpp")
+list(REMOVE_ITEM MOC_SOURCES ${SHARED_SOURCES})
+
 file(GLOB_RECURSE MOC_HEADERS CONFIGURE_DEPENDS
 	"${MOCC_DIR}/include/*.h"
 	"${MOCC_DIR}/include/*.hpp"
@@ -18,9 +21,20 @@ foreach(header ${MOC_HEADERS})
 endforeach()
 list(REMOVE_DUPLICATES MOC_INCLUDE_DIRS)
 
+set(SHARED_INCLUDE_ROOT "${CMAKE_CURRENT_BINARY_DIR}/include")
+file(MAKE_DIRECTORY "${SHARED_INCLUDE_ROOT}/moc")
+file(CREATE_LINK "${MOCC_DIR}/include/shared" "${SHARED_INCLUDE_ROOT}/moc/shared" SYMBOLIC)
+
+add_library(moc_shared STATIC ${SHARED_SOURCES})
+target_include_directories(moc_shared
+	PUBLIC "${SHARED_INCLUDE_ROOT}"
+	PRIVATE ${MOC_INCLUDE_DIRS}
+)
+target_compile_features(moc_shared PUBLIC cxx_std_23)
+
 add_executable(mocc ${MOC_SOURCES})
 target_include_directories(mocc PRIVATE ${MOC_INCLUDE_DIRS})
-target_compile_features(mocc PRIVATE cxx_std_23)
+target_link_libraries(mocc PRIVATE moc_shared)
 
 if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 	return()
@@ -46,3 +60,4 @@ add_custom_command(
 
 add_executable(example "${EXAMPLE_OUTPUT}")
 target_include_directories(example PRIVATE "${EXAMPLE_DIR}")
+target_link_libraries(example PRIVATE moc_shared)
