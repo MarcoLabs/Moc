@@ -13,12 +13,13 @@ std::string utils::Trim(std::string_view s)
 		return "";
 	}
 	size_t b = s.find_last_not_of(" \t\r\n");
-	
+
 	return std::string(s.substr(a, b - a + 1));
 }
 
 size_t utils::FindKeyword(std::string_view content, std::string_view keyword, size_t pos)
 {
+	size_t basePos = pos;
 	while (true)
 	{
 		size_t index = content.find(keyword, pos);

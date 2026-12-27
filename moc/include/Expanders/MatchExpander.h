@@ -1,13 +1,17 @@
 #pragma once
 
+#include "Expander.h"
 #include <cstddef>
 #include <string>
 #include <string_view>
 
-class MatchExpander
+class MatchExpander : public Expander
 {
 public:
-	std::string Expand(std::string_view fileContent);
+	MatchExpander();
+
+protected:
+	std::string Execute(std::string_view fileContent, bool* requiresIncludes) override;
 
 private:
 	static std::string ExtractMatchValue(std::string_view fileContent, size_t pos, size_t* matchValueClose);

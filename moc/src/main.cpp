@@ -1,7 +1,10 @@
-#include "InterfaceExpander.h"
-#include "MatchExpander.h"
+#include "Expander.h"
+#include "Expanders/DeferExpander.h"
+#include "Expanders/InterfaceExpander.h"
+#include "Expanders/MatchExpander.h"
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <string>
 
@@ -35,11 +38,14 @@ int main(int argc, const char** argv)
 
 	std::string finalOutput = buf.str();
 
-	InterfaceExpander interfaceExpander{};
-	finalOutput = interfaceExpander.Expand(finalOutput);
+	std::unique_ptr<Expander> expander = std::make_unique<InterfaceExpander>();
+	finalOutput = expander->Expand(finalOutput);
 
-	MatchExpander matchExpander{};
-	finalOutput = matchExpander.Expand(finalOutput);
+	expander = std::make_unique<MatchExpander>();
+	finalOutput = expander->Expand(finalOutput);
+
+	expander = std::make_unique<DeferExpander>();
+	finalOutput = expander->Expand(finalOutput);
 
 	outFile << finalOutput;
 
