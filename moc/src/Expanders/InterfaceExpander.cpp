@@ -1,4 +1,4 @@
-#include "InterfaceExpander.h"
+#include "Expanders/InterfaceExpander.h"
 #include "Utils/ScopeUtils.h"
 #include "Utils/StringUtils.h"
 #include <cstdlib>
@@ -8,7 +8,7 @@
 #include <string>
 #include <string_view>
 
-std::string InterfaceExpander::Expand(std::string_view fileContent)
+std::string InterfaceExpander::Execute(std::string_view fileContent, bool* requiresIncludes)
 {
 	std::string parsedContent = "";
 	size_t pos = 0;
@@ -68,6 +68,11 @@ std::string InterfaceExpander::Expand(std::string_view fileContent)
 
 		parsedContent += ConstructClass(name, fileContent.substr(open + 1, close - open - 1));
 		pos = close + 1;
+
+		if (requiresIncludes)
+		{
+			*requiresIncludes = true;
+		}
 	}
 
 	parsedContent.append(fileContent, pos, std::string_view::npos);
