@@ -18,3 +18,5 @@ namespace Marco
 }
 
 #define match(value) ::Marco::MatchStub{(value)} + [&]()
+
+#define defer if (true)

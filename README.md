@@ -33,6 +33,7 @@ Every method inside an `interface` becomes a pure virtual method. You don't writ
 ```cpp
 class Drawable
 {
+public:
 	virtual ~Drawable() = default;
 	
 	virtual void draw() = 0;
