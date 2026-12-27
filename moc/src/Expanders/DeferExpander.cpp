@@ -1,5 +1,6 @@
 #include "Expanders/DeferExpander.h"
 #include "Expander.h"
+#include "Globals.h"
 #include "Utils/ScopeUtils.h"
 #include "Utils/StringUtils.h"
 #include <cctype>
@@ -30,7 +31,10 @@ std::string DeferExpander::Execute(std::string_view fileContent, bool* requiresI
 		deferBody = this->Execute("{" + deferBody + "}", nullptr);
 
 		parsedContent.append(fileContent, pos, keywordIndex - pos);
-		parsedContent += std::format("Defer defer{0}{{[&]()\n{1}}};", this->m_deferCount++, deferBody);
+
+		std::string variableName = std::format("defer{}_{}", this->m_deferCount++, globals::GetGobalRandomInt());
+		
+		parsedContent += std::format("Defer {}{{[&]()\n{}}};", variableName, deferBody);
 
 		if (requiresIncludes)
 		{
