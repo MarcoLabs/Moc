@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.21)
 project(mocc LANGUAGES CXX)
 
 set(MOCC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/moc")
