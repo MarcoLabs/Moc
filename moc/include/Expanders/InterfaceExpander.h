@@ -1,12 +1,16 @@
 #pragma once
 
+#include "Expander.h"
 #include <string>
 #include <string_view>
 
-class InterfaceExpander
+class InterfaceExpander : public Expander
 {
 public:
-	std::string Expand(std::string_view fileContent);
+	InterfaceExpander();
+	
+protected:
+	std::string Execute(std::string_view fileContent, bool* requiresIncludes) override;
 
 private:
 	static std::string ConstructClass(std::string_view interfaceName, std::string_view interfaceBody);
