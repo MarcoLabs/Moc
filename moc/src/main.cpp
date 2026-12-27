@@ -1,4 +1,5 @@
 #include "Expander.h"
+#include "Expanders/DeferExpander.h"
 #include "Expanders/InterfaceExpander.h"
 #include "Expanders/MatchExpander.h"
 #include <fstream>
@@ -41,6 +42,9 @@ int main(int argc, const char** argv)
 	finalOutput = expander->Expand(finalOutput);
 
 	expander = std::make_unique<MatchExpander>();
+	finalOutput = expander->Expand(finalOutput);
+
+	expander = std::make_unique<DeferExpander>();
 	finalOutput = expander->Expand(finalOutput);
 
 	outFile << finalOutput;
