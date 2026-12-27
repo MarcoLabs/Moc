@@ -1,12 +1,14 @@
 #pragma once
 
-#include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 class Expander
 {
 public:
+	Expander(std::vector<std::string> requiredIncludes);
+	
 	virtual ~Expander() = default;
 
 	std::string Expand(std::string_view fileContent);
@@ -16,5 +18,5 @@ protected:
 
 	virtual std::string Execute(std::string_view fileContent, bool* requiresIncludes) = 0;
 
-	std::span<const std::string> m_requiredIncludes{};
+	std::vector<std::string> m_requiredIncludes;
 };

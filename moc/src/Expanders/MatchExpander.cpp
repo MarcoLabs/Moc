@@ -1,4 +1,5 @@
 #include "Expanders/MatchExpander.h"
+#include "Expander.h"
 #include "Utils/ScopeUtils.h"
 #include "Utils/StringUtils.h"
 #include <algorithm>
@@ -6,6 +7,8 @@
 #include <format>
 #include <string>
 #include <string_view>
+
+MatchExpander::MatchExpander(): Expander({}) {}
 
 std::string MatchExpander::Execute(std::string_view fileContent, bool* requiresIncludes)
 {
@@ -54,11 +57,6 @@ std::string MatchExpander::Execute(std::string_view fileContent, bool* requiresI
 		parsedContent.append(ConstructMatchBody(fileContent, matchValue, matchOpen, matchClose));
 
 		pos = matchClose + 1;
-
-		if (requiresIncludes)
-		{
-			*requiresIncludes = true;
-		}
 	}
 
 	parsedContent.append(fileContent, pos, std::string_view::npos);

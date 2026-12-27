@@ -1,5 +1,9 @@
 #include "Expander.h"
 #include <format>
+#include <string>
+#include <vector>
+
+Expander::Expander(std::vector<std::string> requiredIncludes): m_requiredIncludes(std::move(requiredIncludes)) {}
 
 std::string Expander::Expand(std::string_view fileContent)
 {
