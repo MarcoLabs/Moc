@@ -25,16 +25,6 @@ std::string MatchExpander::Execute(std::string_view fileContent, bool* requiresI
 
 		size_t afterKeyword = keywordIndex + kKeyword.length();
 
-		bool boundryBefore = (keywordIndex == 0 || ! utils::IsIdentChar(fileContent[keywordIndex - 1]));
-		bool boundryAfter  = (afterKeyword >= fileContent.length() || ! utils::IsIdentChar(fileContent[afterKeyword]));
-		if (! utils::IsInsideRegularCode(fileContent, keywordIndex) || ! boundryBefore || ! boundryAfter)
-		{
-			parsedContent.append(fileContent, pos, afterKeyword - pos);
-			pos = afterKeyword;
-
-			continue;
-		}
-
 		size_t matchValueClose{};
 
 		std::string matchValue = ExtractMatchValue(fileContent, afterKeyword, &matchValueClose);
